@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmin</title>
+<link rel="icon" type="image/png" href="/static/icon-192.png">
+<link rel="stylesheet" href="/static/styles.css">
+<script>window.FIRMIN_TOKEN = "__FIRMIN_TOKEN__"; window.FIRMIN_VERSION = "__FIRMIN_VERSION__";</script>
+</head>
+<body>
+<div class="app">
+  <aside class="nav">
+    <div class="brand"><span class="brand-dot"></span>Firmin</div>
+    <nav>
+      <button data-view="home" class="active"><span>◉</span>Accueil</button>
+      <button data-view="history"><span>☰</span>Historique</button>
+      <button data-view="projects"><span>◫</span>Projets</button>
+      <button data-view="missions"><span>➤</span>Missions</button>
+      <button data-view="memory"><span>◈</span>Mémoire</button>
+      <button data-view="logs"><span>≡</span>Journaux</button>
+      <button data-view="system"><span>◎</span>Composants</button>
+      <button data-view="settings"><span>⚙</span>Paramètres</button>
+    </nav>
+    <div class="nav-foot">
+      <label class="field-label">Projet actif</label>
+      <select id="active-project"><option value="">— Général —</option></select>
+      <button id="emergency" class="emergency" title="Arrêt d'urgence : stoppe voix, outils et missions">ARRÊT D'URGENCE</button>
+      <div class="version">v<span id="version"></span> · local · 0 €/mois</div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ACCUEIL -->
+    <section id="view-home" class="view active">
+      <div class="home">
+        <div class="core-wrap">
+          <div id="core" class="core idle">
+            <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+            <div class="core-center"></div>
+            <canvas id="wave" width="360" height="360"></canvas>
+          </div>
+          <div class="state-label"><span id="state-text">En veille</span><small id="state-detail"></small></div>
+          <div class="core-actions">
+            <button id="btn-listen" class="ghost">🎙 Parler</button>
+            <button id="btn-stop-speech" class="ghost">■ Interrompre</button>
+            <button id="btn-mute" class="ghost" title="Couper ou réactiver le micro de Firmin">🎤 Micro actif</button>
+            <button id="btn-toggle-chat" class="ghost" title="Afficher ou masquer la conversation écrite">💬 Masquer le tchat</button>
+            <label class="toggle"><input type="checkbox" id="speak-replies"> Réponses vocales</label>
+          </div>
+        </div>
+        <div class="chat">
+          <div class="chat-head">
+            <div id="conv-title">Nouvelle conversation</div>
+            <button id="btn-new-conv" class="ghost small">+ Nouvelle</button>
+          </div>
+          <div id="messages" class="messages"></div>
+          <div id="approvals" class="approvals"></div>
+          <form id="chat-form" class="composer">
+            <textarea id="chat-input" rows="1" placeholder="Parlez à Firmin…  (Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne)"></textarea>
+            <button type="submit" class="primary">Envoyer</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉDUQUER -->
+    <!-- HISTORIQUE -->
+    <section id="view-history" class="view">
+      <header class="view-head"><h1>Historique</h1><input id="history-search" placeholder="Rechercher dans les messages…"></header>
+      <div class="split"><div id="conv-list" class="list"></div><div id="conv-view" class="panel scroll"></div></div>
+    </section>
+
+    <!-- PROJETS -->
+    <section id="view-projects" class="view">
+      <header class="view-head"><h1>Projets</h1>
+        <form id="project-form" class="inline"><input name="name" placeholder="Nom du projet" required><input name="description" placeholder="Description"><button class="primary">Créer</button></form>
+      </header>
+      <div class="split"><div id="project-list" class="list"></div><div id="project-view" class="panel scroll"></div></div>
+    </section>
+
+    <!-- MISSIONS -->
+    <section id="view-missions" class="view">
+      <header class="view-head"><h1>Missions autonomes</h1></header>
+      <form id="mission-form" class="card mission-form">
+        <textarea name="objective" rows="2" placeholder="Ex. : Analyse le marché du personal styling en France, trouve les opportunités et enregistre une synthèse dans le dossier du projet." required></textarea>
+        <div class="row"><select name="project_id" id="mission-project"><option value="">Sans projet</option></select><button class="primary">Lancer la mission</button></div>
+      </form>
+      <div class="split"><div id="mission-list" class="list"></div><div id="mission-view" class="panel scroll"></div></div>
+    </section>
+
+    <!-- MÉMOIRE -->
+    <section id="view-memory" class="view">
+      <header class="view-head"><h1>Mémoire</h1>
+        <div class="inline">
+          <input id="mem-search" placeholder="Rechercher…">
+          <select id="mem-kind"><option value="">Tous types</option><option>profile</option><option>preference</option><option>fact</option><option>decision</option><option>goal</option><option>hypothesis</option><option>note</option></select>
+          <select id="mem-status"><option value="">Statuts actifs</option><option>temporary</option><option>important</option><option>confirmed</option><option>hypothesis</option><option>obsolete</option></select>
+        </div>
+      </header>
+      <form id="memory-form" class="card inline">
+        <input name="content" placeholder="Nouvelle information à retenir…" required style="flex:1">
+        <select name="kind"><option>fact</option><option>preference</option><option>profile</option><option>decision</option><option>goal</option><option>hypothesis</option><option>note</option></select>
+        <select name="status"><option>important</option><option>confirmed</option><option>temporary</option><option>hypothesis</option></select>
+        <label class="toggle"><input type="checkbox" name="in_project"> Projet actif</label>
+        <button class="primary">Ajouter</button>
+      </form>
+      <div id="memory-list" class="table-wrap"></div>
+    </section>
+
+    <!-- JOURNAUX -->
+    <section id="view-logs" class="view">
+      <header class="view-head"><h1>Journal d'activité</h1>
+        <select id="log-filter"><option value="">Toutes les actions</option><option value="tool_call">Appels d'outils</option><option value="permission">Permissions</option><option value="approval">Approbations</option><option value="mission">Missions</option><option value="emergency_stop">Arrêts d'urgence</option><option value="config">Configuration</option><option value="memory">Mémoire</option></select>
+      </header>
+      <div id="log-list" class="table-wrap"></div>
+    </section>
+
+    <!-- COMPOSANTS -->
+    <section id="view-system" class="view">
+      <header class="view-head"><h1>État des composants</h1><button id="refresh-system" class="ghost">Actualiser</button></header>
+      <div id="system-cards" class="cards"></div>
+      <h2>Modèles locaux (Ollama)</h2>
+      <div id="models-view" class="card"></div>
+      <h2>Outils disponibles</h2>
+      <div id="tools-view" class="table-wrap"></div>
+    </section>
+
+    <!-- PARAMÈTRES -->
+    <section id="view-settings" class="view">
+      <header class="view-head"><h1>Paramètres</h1><button id="save-settings" class="primary">Enregistrer</button></header>
+      <p class="muted" id="settings-info"></p>
+      <div id="settings-form" class="settings-grid"></div>
+      <h2>Périphériques audio détectés</h2>
+      <div id="audio-devices" class="table-wrap"></div>
+    </section>
+  </main>
+</div>
+<div id="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

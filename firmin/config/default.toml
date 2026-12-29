@@ -1,0 +1,194 @@
+# Configuration par défaut de Firmin.
+# Ne modifiez pas ce fichier : copiez les clés à changer dans <FIRMIN_HOME>/config.toml
+# (créé automatiquement au premier lancement). Seules les clés présentes y sont surchargées.
+
+[assistant]
+name = "Firmin"
+user_name = "Monsieur"           # comment Firmin s'adresse à vous
+language = "fr"
+timezone = "Europe/Paris"
+city = ""                        # ville pour la météo (nom + code postal, ex. "Lyon 69001") ; vide = Firmin la demande
+fast_answers = true              # météo / heure / date répondues instantanément, sans le modèle
+
+[server]
+host = "127.0.0.1"               # n'exposez JAMAIS Firmin sur le réseau sans authentification
+port = 8765
+open_browser = true
+
+[ui]
+hud = false                      # écran plein cadre animé (/hud) ouvert au démarrage sur l'écran ci-dessous
+sphere_color = "bleu"             # couleur de la sphère  : "bleu" (bleu nuit) | "cyan" | "orange"
+hud_screen = ""                  # morceau de l'identifiant du moniteur, « DISPLAY3 », ou numéro 1/2/3 (voir `firmin hud --list`)
+hud_exclusive = false            # true : toute autre fenêtre ouverte sur cet écran est renvoyée sur l'écran principal
+hud_when_missing = "minimize"   # écran voulu débranché : "minimize" (réduit, ne squatte pas vos moniteurs) | "keep"
+hud_in_app = true                # écran dans l'appli Firmin installée ; false = fenêtre Chrome à part
+hud_browser = ""                 # chemin de chrome.exe / msedge.exe (vide = automatique)
+cards = true                     # une fenêtre adaptée (météo, heure, minuteur, musique…) pour chaque demande
+now_playing = true               # la musique en cours reste affichée tant qu'elle joue (Spotify relié, sinon Windows)
+keep_screen_awake = false       # écran jamais en veille tant que Firmin tourne (Windows : vaut pour TOUS les écrans)
+
+[llm]
+ollama_url = "http://127.0.0.1:11434"
+# "auto" = choisi selon le matériel et les modèles installés (voir `firmin models`)
+chat_model = "auto"
+fast_model = "auto"              # tours vocaux courts
+mission_model = "auto"           # planification et missions
+embed_model = "auto"             # recherche sémantique dans la mémoire (facultatif)
+temperature = 0.4
+num_ctx = 4096                   # mémoire de conversation du modèle (8192 = +0,6 Go de carte graphique)
+keep_alive = "24h"
+request_timeout_s = 180
+max_tool_rounds = 6
+history_messages = 16            # messages récents envoyés au modèle
+
+[memory]
+auto_extract = true              # extraction des souvenirs importants après chaque échange
+extract_min_chars = 25
+context_items = 8                # souvenirs injectés dans le contexte
+temporary_ttl_hours = 48         # durée de vie des informations temporaires
+
+[security]
+# Dossiers où Firmin peut lire/écrire. "~" = dossier utilisateur.
+# Les variantes OneDrive couvrent les PC où Documents/Bureau sont synchronisés (fréquent sous Windows 11).
+# Lire et ouvrir : sans confirmation dans ces dossiers seulement ; écrire hors de l'espace de travail = confirmation ;
+# supprimer = autorisation explicite (niveau 3).
+allowed_roots = ["~/Documents", "~/Desktop", "~/Downloads", "~/OneDrive/Documents", "~/OneDrive/Desktop",
+                 "{home}/workspace"]
+open_any_app = false             # ouvrir n'importe quelle application sans confirmation
+# Applications ouvrables sans confirmation quand open_any_app = false.
+app_allowlist = ["notepad", "calc", "explorer", "chrome", "msedge", "firefox", "code", "spotify", "deezer", "netflix",
+                 "discord", "steam", "whatsapp", "msteams", "outlook", "outlookmail", "ms-settings"]
+confirmation_timeout_s = 600
+scripts_enabled = true
+script_timeout_s = 120
+
+[web]
+enabled = true
+user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firmin-local/1.0"
+max_results = 6
+fetch_max_chars = 12000
+timeout_s = 20
+browser_channel = ""             # navigateur piloté (Playwright) : "msedge" ou "chrome" déjà installés ; vide = auto
+# Options à clé (rien n'est utilisé sans clé). Firecrawl : palier gratuit 1 000 crédits/mois (0 €), secours si
+# Playwright manque. Perplexity : PAYANT (pas de palier gratuit). Préférez les variables d'environnement
+# FIRECRAWL_API_KEY / PERPLEXITY_API_KEY à une clé écrite ici.
+firecrawl_key = ""
+perplexity_key = ""
+perplexity_model = "sonar"
+
+[missions]
+max_steps = 12
+max_retries = 2
+worker_poll_s = 2.0
+autostart_worker = true
+
+[voice]
+ready_phrase = "Je suis prêt, Monsieur."   # dit à la fin du démarrage (avant, il comprend très lentement) ; "" = silence
+dismiss_phrase = "Pas de souci, Monsieur. Bonne journée."   # « Firmin » dit par erreur (rien après, ou « laisse tomber ») ; "" = silence
+enabled = true
+input_device = ""                # sous-chaîne du nom du périphérique (ou index, ou "" = défaut)
+# Plusieurs noms possibles, essayés dans l'ordre (ex. "Echo,Realtek") ; "" = sortie par défaut de Windows.
+output_device = ""
+output_preroll_ms = 300          # silence avant la voix : évite que l'enceinte Bluetooth mange la 1re syllabe
+sample_rate = 16000
+wake_word = "firmin"
+chime = true                     # petit « ding » dès que « Firmin » est reconnu
+ack_phrase = ""                  # réponse quand vous dites juste « Firmin » (vide = « Oui, Monsieur ? »), jouée instantanément
+chime_volume = 0.15
+follow_up = "always"             # après chaque réponse, il écoute encore follow_up_s secondes sans « Firmin » ; "question" = seulement s'il pose une question
+                                 # "never" = toujours redire « Firmin » ; "always" = conversation continue
+filler_after_s = 1.0             # réponse pas commencée après ce délai : « Tout de suite, Monsieur. » (0 = jamais)
+follow_up_s = 12.0               # délai pour répondre sans mot d'activation (si follow_up le permet)
+silence_ms = 800                 # fin de phrase après ce silence (650 coupait vos réponses quand vous réfléchissez)
+wake_silence_ms = 900            # en veille : on attend plus longtemps (« Firmin… [pause] …quelle heure est-il ? »)
+wake_sensitivity = 1.0           # réveil personnel (après « voice wake-enroll ») : >1 plus facile, <1 plus strict
+max_utterance_s = 30
+vad_threshold = 0.004            # seuil d'énergie RMS minimal (plus bas = entend de plus loin, plus de faux départs)
+vad_noise_factor = 3.0           # la voix doit dépasser N x le bruit de fond mesuré
+mic_gain = 1.0                   # amplification logicielle du micro (1 = aucune ; 2 à 4 pour parler de loin)
+normalize_speech = true          # remet la phrase captée à un bon volume avant la reconnaissance (voix lointaine)
+barge_in = true                  # interrompre Firmin en parlant
+barge_mode = "wake"              # "wake" = seul « Firmin… » (votre voix) l'interrompt, sans baisser le son ;
+                                 # "natural" = il baisse la voix quand VOUS parlez, s'arrête après une vraie phrase
+barge_in_factor = 3.0            # la voix doit dépasser N x le bruit pendant la lecture
+duck_volume = 0.25               # quand vous parlez par-dessus, Firmin baisse la voix à ce niveau et écoute
+barge_hard_s = 1.2               # au-delà de cette durée de parole (votre voix), il s'arrête pour vous laisser parler
+barge_silence_ms = 450           # fin de votre intervention ; « hm », « ouais »… : il reprend normalement
+barge_verify_s = 0.6             # durée de voix analysée avant de décider si c'est VOUS (empreinte vocale)
+echo_tail_ms = 300               # après qu'il a parlé, on ignore la réverbération de sa propre voix
+
+[voice.speaker]
+enabled = true                   # ne réagir qu'à VOTRE voix (après « firmin voice enroll »)
+threshold = 0.25                 # tolérant (voix de loin, fatiguée) ; plus haut = plus strict (0,2 à 0,5)
+strict = false                   # true = ignorer aussi les commandes d'une autre voix (sinon : seulement les interruptions)
+
+[voice.aec]
+# Annulation d'écho : retire du micro la voix de Firmin qui sort de l'enceinte.
+enabled = true
+delay_ms = 200                   # retard enceinte → micro ; mesuré par `firmin voice calibrate` (Bluetooth ≈ 150-300 ms)
+track = true                     # suivi automatique du retard pendant que Firmin parle
+taps = 512                       # longueur du filtre (32 ms à 16 kHz)
+mu = 0.5
+max_delay_ms = 700
+
+[voice.stt]
+engine = "faster-whisper"
+model = "small"                  # tiny | base | small | medium | large-v3-turbo
+device = "auto"                  # auto : carte graphique s'il reste ≥ 600 Mo à côté du modèle (≈250 ms au lieu de 1,5 s), sinon processeur | cpu | cuda
+compute_type = "auto"
+beam_size = 1                    # processeur ; sur la carte graphique : 5 (plus juste, ~50 ms de plus)
+
+[voice.tts]
+engine = "piper"                 # piper (simple) | pocket (plus naturel, compte Hugging Face) | qwen (carte graphique) | kokoro | sapi | none
+pocket_language = "french"       # modèle français de Pocket TTS ("french_24l" : meilleur mais plus lent)
+pocket_device = "cpu"            # le CPU suffit et laisse la carte graphique au modèle de conversation
+pocket_reference = ""            # vide = la voix choisie avec « firmin voice design --pick N »
+fallback = "piper"               # si la voix Qwen n'est pas installée/choisie
+qwen_device = "cuda:0"           # GPU NVIDIA requis pour une conversation fluide
+qwen_model = "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+kokoro_voice = "bm_george"       # voix britannique masculine : bm_george | bm_lewis | bm_daniel | bm_fable
+kokoro_lang = "fr-fr"            # voix anglaise lisant le français = accent britannique
+speed = 1.0                      # Kokoro : >1 = plus rapide
+piper_voice = "fr_FR-tom-medium" # voix masculine française
+length_scale = 1.0               # >1 = plus lent
+sapi_voice = "Paul"              # voix Windows de secours
+
+[claude_code]
+# Délégation du travail de code à Claude Code installé sur ce PC (votre abonnement Claude, aucune clé API).
+# « Firmin, travaille sur boutique et corrige le bug de connexion » → confirmation → Claude Code travaille dans le
+# dossier, puis Firmin vous lit le résumé. Voir docs/CLAUDE_CODE.md.
+enabled = true
+cli = ""                         # vide = recherche automatique de la commande « claude »
+timeout_min = 30
+max_turns = 40
+model = ""                       # vide = modèle par défaut de Claude Code
+speak_result = true
+extra_allowed_tools = []         # ex. ["Bash(npm test*)", "Bash(pytest*)"] pour le laisser lancer les tests
+
+[claude_code.projects]
+# nom = dossier ; SEULS ces dossiers lui sont accessibles
+# mon-site = 'C:\Users\vous\projets\mon-site'
+
+[satellites]
+# Micros/enceintes déportés dans d'autres pièces (voir docs/SATELLITES.md).
+# Pour les accepter depuis le réseau local, passez aussi [server] host = "0.0.0.0" :
+# l'interface et l'API restent réservées au PC lui-même (contrôle de l'en-tête Host).
+enabled = false
+
+[satellites.tokens]
+# salon = "jeton-généré-par-firmin-satellite-add"
+
+[spotify]
+# Vos playlists dans l'écran (sous-parties de MUSIQUE) et « mets ma playlist … ». Facultatif, voir docs/SPOTIFY.md.
+client_id = ""                   # identifiant de VOTRE appli développeur Spotify (gratuit à créer, Premium requis par Spotify)
+redirect_uri = "http://127.0.0.1:8765/spotify/callback"
+device = ""                      # enceinte Spotify Connect où Firmin lance la musique (ex. "Enceinte salon") ; vide = lecteur ouvert
+playlist_aliases = { travail = "focus", taf = "focus", boulot = "focus", work = "focus" }   # « mets ma playlist travail » → votre playlist focus
+autoplay = true                  # à la fin de la musique lancée par Firmin, ça continue (artiste du dernier titre) comme l'appli
+
+[notify]
+# Annonces à voix haute + sur l'écran (minuteurs, rappels, applis locales…). La nuit, seules les urgences sont dites.
+quiet_start = 23                 # heures calmes : de 23 h…
+quiet_end = 8                    # … à 8 h (le reste est affiché et gardé pour « quoi de neuf ? »)
+dedupe_s = 120                   # même annonce pas répétée avant 2 minutes
+max_per_minute = 6

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# Données locales de Firmin (jamais versionnées)
+data/
+*.db
+*.db-wal
+*.db-shm
+voices/
+*.onnx

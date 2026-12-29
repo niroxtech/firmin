@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmin — écran</title>
+<style>
+  :root { --c: 80, 220, 255; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none;
+    font-family: "Segoe UI", "Bahnschrift", system-ui, sans-serif; color: rgb(var(--c)); user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .corner { position: fixed; letter-spacing: .12em; text-transform: uppercase; font-size: clamp(11px, 1.4vw, 16px);
+    opacity: .75; text-shadow: 0 0 8px rgba(var(--c), .6); }
+  #clock { top: 3vh; left: 3vw; }
+  #clock b { display: block; font-size: clamp(28px, 5vw, 64px); font-weight: 300; letter-spacing: .06em; opacity: .95; }
+  #status { top: 3vh; right: 3vw; text-align: right; }
+  #status b { display: block; font-size: clamp(14px, 2vw, 24px); font-weight: 400; }
+  #ver { bottom: 2vh; right: 3vw; font-size: 10px; opacity: .35; }
+  /* sous-titres masqués (l'écran met la sphère en valeur) ; ?subs=1 dans l'adresse pour les réafficher */
+  #subs { display: none; }
+  .subs-on #subs { display: block; }
+  #subs { position: fixed; left: 8vw; right: 8vw; bottom: 5vh; text-align: center; }
+  #you { font-size: clamp(14px, 2vw, 24px); color: #9fb6c4; opacity: 0; transition: opacity .6s; min-height: 1.3em; }
+  #say { font-size: clamp(18px, 2.8vw, 36px); color: #eafcff; opacity: 0; transition: opacity .6s; min-height: 1.3em;
+    text-shadow: 0 0 14px rgba(var(--c), .5); margin-top: .4em; line-height: 1.3; }
+  .show { opacity: 1 !important; }
+  /* fenêtre d'info (« affiche-moi la météo ») : sobre, à droite de la sphère */
+  .card { position: fixed; right: 2.5vw; top: 50%; transform: translate(12px, -50%); min-width: 15vw; max-width: 26vw;
+    padding: 1.4vw 1.8vw; border: 1px solid rgba(var(--c), .35); border-left: 3px solid rgba(var(--c), .9);
+    background: rgba(12, 6, 2, .72); opacity: 0; transition: opacity .5s, transform .5s; pointer-events: none; }
+  .card.show { opacity: 1; transform: translate(0, -50%); }
+  .card .ic { width: clamp(40px, 5vw, 76px); height: clamp(40px, 5vw, 76px); float: right; margin: 0 0 0 1vw;
+    fill: none; stroke: rgb(var(--c)); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    filter: drop-shadow(0 0 6px rgba(var(--c), .6)); }
+  .card .ic:empty { display: none; }
+  .card .t { font-size: clamp(11px, 1.2vw, 16px); letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
+  .card .v { font-size: clamp(36px, 5.5vw, 84px); font-weight: 300; color: #fff3e6; line-height: 1.1; margin: .15em 0;
+    text-shadow: 0 0 18px rgba(var(--c), .55); }
+  .card .d { font-size: clamp(12px, 1.4vw, 20px); color: #f3d9c0; opacity: .9; line-height: 1.35; }
+  .card .v:empty, .card .d:empty, .card .l:empty { display: none; }
+  .card .v.small { font-size: clamp(22px, 2.8vw, 42px); }
+  .card .l { list-style: none; margin: .5em 0 0; padding: 0; font-size: clamp(12px, 1.3vw, 18px); color: #f3d9c0; }
+  .card .ch { display: block; width: 100%; height: clamp(70px, 9vh, 120px); margin: .6em 0 .2em; overflow: visible; }
+  .card .ch .ax { stroke: rgba(var(--c), .35); stroke-width: 1; }
+  .card .ch .ar { fill: rgba(var(--c), .12); stroke: none; }
+  .card .ch .s1 { fill: none; stroke: rgb(var(--c)); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .card .ch .s2 { fill: none; stroke: #f3d9c0; stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; opacity: .8; }
+  .card .ch text { fill: #f3d9c0; font-size: 9px; opacity: .7; }
+  .card .ph{display:flex;gap:.6vw;margin:.6vw 0;flex-wrap:wrap}.card .ph img{height:9vw;width:7vw;object-fit:cover;border-radius:.5vw;background:#fff1;border:1px solid #6cf4}
+.card.wide { min-width: 34vw; max-width: 44vw; }
+  .card.shots { max-width: 78vw; }
+  .card .sh{display:flex;gap:1.2vw;margin:.8vw 0;overflow:hidden}
+  .card .sh figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.4vw}
+  .card .sh img{height:46vh;aspect-ratio:390/844;object-fit:cover;object-position:top;border-radius:1.6vw;border:2px solid #6cf6;box-shadow:0 0 1.4vw #3cf4;background:#fff1}
+  .card .sh figcaption{font-size:clamp(11px,1vw,15px);opacity:.85;max-width:12vw;text-align:center}
+  .card.wide .ch { height: clamp(110px, 17vh, 200px); }
+  .card.wide .l { columns: 2; column-gap: 1.6vw; font-size: clamp(12px, 1.15vw, 17px); }
+  .card.wide .l li { break-inside: avoid; }
+  .card .lg { font-size: clamp(10px, .9vw, 13px); color: #f3d9c0; opacity: .75; margin-top: -.1em; }
+  .card .lg i { display: inline-block; width: 1.4em; height: 0; border-top: 2px solid rgb(var(--c)); vertical-align: middle; margin: 0 .4em 0 0; }
+  .card .lg i.s2 { border-top: 2px dashed #f3d9c0; margin-left: 1em; }
+  .card .l li { padding: .3em 0 .3em .8em; border-left: 1px solid rgba(var(--c), .5); margin: .25em 0; line-height: 1.3; }
+  .card .cv { display: none; float: right; width: clamp(48px, 5.5vw, 84px); height: clamp(48px, 5.5vw, 84px);
+    margin: 0 0 0 1vw; object-fit: cover; border: 1px solid rgba(var(--c), .5); }
+  .card .cv.on { display: block; }
+  /* petit égaliseur « en lecture » : 3 barres, animation CSS (aucun dessin sur le canevas) */
+  .card .eq { display: none; height: .8em; margin-right: .6em; vertical-align: -1px; }
+  .card .eq.on { display: inline-flex; gap: 2px; align-items: flex-end; }
+  .card .eq i { width: 3px; height: 100%; background: rgb(var(--c)); transform-origin: bottom;
+    animation: eq 1s ease-in-out infinite; }
+  .card .eq i:nth-child(2) { animation-delay: -.35s; } .card .eq i:nth-child(3) { animation-delay: -.7s; }
+  @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+  .card .b { height: 4px; margin-top: .7em; background: rgba(var(--c), .18); display: none; }
+  .card .b.on { display: block; }
+  .card .b i { display: block; height: 100%; width: 0; background: rgb(var(--c)); transition: width .6s; }
+  /* musique en cours, minuteur : leur place à eux, à gauche de la sphère, plus discrète */
+  #pcard { right: auto; left: 2.5vw; min-width: 13vw; max-width: 22vw; transform: translate(-12px, -50%); }
+  #pcard.show { transform: translate(0, -50%); }
+  #pcard .v { font-size: clamp(24px, 3.4vw, 54px); }
+  #pcard .v.small { font-size: clamp(18px, 2.1vw, 32px); }
+  /* plusieurs sujets (point business) : fenêtres en cascade, la plus récente devant, chacune lisible */
+  .stack { top: 0; transform: translate(14px, 0); width: 24vw; min-width: 0; max-width: none; padding: 1vw 1.4vw;
+    box-shadow: 0 0 24px rgba(0, 0, 0, .85); background: rgba(12, 6, 2, .9); transition: opacity .5s, transform .5s, top .5s, right .5s; }
+  .stack.show { transform: translate(0, 0); }
+  .stack .v { font-size: clamp(22px, 2.6vw, 42px); } .stack .v.small { font-size: clamp(18px, 2vw, 30px); }
+  .stack .ic { width: clamp(30px, 3.4vw, 52px); height: clamp(30px, 3.4vw, 52px); }
+  .stack .l { font-size: clamp(11px, 1.05vw, 15px); }
+  #name { position: fixed; left: 0; right: 0; top: 4vh; text-align: center; opacity: .85;
+    letter-spacing: .6em; font-size: clamp(14px, 2.2vw, 26px); text-shadow: 0 0 12px rgba(var(--c), .8); }
+</style>
+</head>
+<body>
+<script>if (/[?&]subs=1/.test(location.search)) document.body.classList.add("subs-on");</script>
+<canvas id="c"></canvas>
+<div class="corner" id="clock"><b id="time">--:--</b><span id="date"></span></div>
+<div class="corner" id="status"><b id="state">Connexion…</b><span id="detail"></span></div>
+<div id="name">Firmin.</div>
+<div id="card" class="card"><img class="cv" alt=""><svg class="ic" viewBox="0 0 64 64"></svg><div class="t"><span class="eq"><i></i><i></i><i></i></span><span></span></div><div class="v"></div><div class="d"></div><ul class="l"></ul><div class="b"><i></i></div></div>
+<div id="pcard" class="card"><img class="cv" alt=""><svg class="ic" viewBox="0 0 64 64"></svg><div class="t"><span class="eq"><i></i><i></i><i></i></span><span></span></div><div class="v"></div><div class="d"></div><ul class="l"></ul><div class="b"><i></i></div></div>
+<div id="subs"><div id="you"></div><div id="say"></div></div>
+<div class="corner" id="ver">v__FIRMIN_VERSION__</div>
+<script>window.FIRMIN_TOKEN = "__FIRMIN_TOKEN__";</script>
+<script src="/static/hud.js"></script>
+</body>
+</html>
